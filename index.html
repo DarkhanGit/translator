@@ -79,14 +79,17 @@ function speak(text, lang){
   return new Promise(res=>{
     if(!$('speak').checked || !('speechSynthesis' in window)) return res();
     try{
-      speechSynthesis.cancel();
+      if(speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = lang;
+      u.lang = lang; u.volume = 1; u.rate = 1;
       const v = speechSynthesis.getVoices().find(v=>v.lang.replace('_','-').toLowerCase().startsWith(lang.slice(0,2).toLowerCase()));
-      if(v) u.voice = v;
+      if(v){ u.voice = v; }
+      else if(speechSynthesis.getVoices().length){
+        setErr('На телефоне нет голоса для языка '+lang+'. Настройки Android → Синтез речи → Google → установить голос.');
+      }
       const guard = setTimeout(res, Math.max(4000, text.length*120));
       u.onend = u.onerror = ()=>{ clearTimeout(guard); res(); };
-      speechSynthesis.speak(u);
+      setTimeout(()=>{ try{ speechSynthesis.resume(); speechSynthesis.speak(u); }catch(e){ clearTimeout(guard); res(); } }, 350);
     }catch(e){ res(); }
   });
 }
@@ -104,13 +107,14 @@ function addItem(src, dst, lang){
 async function handle(text, m){
   const c = CFG[m]; busy = true;
   try{ rec && rec.abort(); }catch(e){}
+  await new Promise(r=>setTimeout(r, 400));
   setStatus('Перевожу…', text);
   try{
     const out = await translate(text, c.from, c.to);
     addItem(text, out, c.tts);
     setStatus('Говорю…');
-    await speak(out, c.tts);
     setErr('');
+    await speak(out, c.tts);
   }catch(e){
     setErr('Не удалось перевести. Проверь интернет.');
   }
@@ -157,7 +161,10 @@ function start(m){
   if(!SR){ setErr('Этот браузер не поддерживает распознавание речи. Открой в Chrome на Android.'); return; }
   if(mode===m){ stop(); return; }
   try{ rec && rec.abort(); }catch(e){}
-  speechSynthesis && speechSynthesis.cancel();
+  try{
+    speechSynthesis.cancel();
+    const p = new SpeechSynthesisUtterance(' '); p.volume = 0; speechSynthesis.speak(p);
+  }catch(e){}
   busy = false; mode = m; setErr(''); paint(); keepAwake(); listen();
 }
 function stop(){
