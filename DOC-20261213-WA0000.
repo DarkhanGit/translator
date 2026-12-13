@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111418">
+<title>RU ⇄ TR Переводчик</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#111418;color:#e8eaed;font-family:system-ui,-apple-system,Roboto,sans-serif}
+body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom)}
+h1{font-size:16px;margin:12px 0 8px;text-align:center;color:#9aa0a6;font-weight:500}
+.btns{display:flex;gap:10px}
+.btn{flex:1;padding:26px 8px;border-radius:18px;border:2px solid #2a2f36;background:#1b1f25;color:#e8eaed;font-size:22px;font-weight:600;line-height:1.2}
+.btn small{display:block;font-size:13px;font-weight:400;color:#9aa0a6;margin-top:6px}
+.btn.on{border-color:#4ade80;background:#14301f;box-shadow:0 0 0 4px rgba(74,222,128,.15)}
+.btn.on small{color:#86efac}
+#status{text-align:center;margin:12px 0 6px;min-height:44px;color:#9aa0a6;font-size:15px}
+#interim{color:#e8eaed;font-style:italic}
+#log{flex:1;overflow-y:auto;padding-bottom:12px}
+.item{background:#1b1f25;border-radius:14px;padding:12px 14px;margin:8px 0}
+.item .src{color:#9aa0a6;font-size:14px}
+.item .dst{font-size:20px;margin-top:4px}
+.item button{margin-top:8px;background:none;border:1px solid #2a2f36;color:#9aa0a6;border-radius:8px;padding:4px 10px;font-size:13px}
+.row{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#9aa0a6;padding:6px 2px}
+label{display:flex;align-items:center;gap:6px}
+#err{color:#f87171;text-align:center;font-size:14px;min-height:0}
+</style>
+</head>
+<body>
+<h1>Русский ⇄ Türkçe</h1>
+<div class="btns">
+  <button class="btn" id="b-ru">Русский<small>говорю по-русски → турецкий</small></button>
+  <button class="btn" id="b-tr">Türkçe<small>говорю по-турецки → русский</small></button>
+</div>
+<div id="status">Нажми кнопку языка, на котором будешь говорить</div>
+<div id="err"></div>
+<div class="row">
+  <label><input type="checkbox" id="speak" checked> Озвучивать перевод</label>
+  <button id="clear" style="background:none;border:none;color:#9aa0a6">Очистить</button>
+</div>
+<div id="log"></div>
+
+<script>
+const CFG = {
+  ru:{rec:'ru-RU', from:'ru', to:'tr', tts:'tr-TR', label:'Слушаю по-русски…'},
+  tr:{rec:'tr-TR', from:'tr', to:'ru', tts:'ru-RU', label:'Türkçe dinliyorum…'}
+};
+const $ = id => document.getElementById(id);
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let mode = null, rec = null, busy = false, wake = null, restartT = null;
+
+function setStatus(t, interim){
+  const s = $('status'); s.textContent = t;
+  if(interim){ const i=document.createElement('div'); i.id='interim'; i.textContent=interim; s.appendChild(i); }
+}
+function setErr(t){ $('err').textContent = t || ''; }
+function paint(){
+  $('b-ru').classList.toggle('on', mode==='ru');
+  $('b-tr').classList.toggle('on', mode==='tr');
+}
+
+async function translate(text, from, to){
+  try{
+    const u = 'https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl='+from+'&tl='+to+'&q='+encodeURIComponent(text);
+    const r = await fetch(u); if(!r.ok) throw 0;
+    const j = await r.json();
+    const out = j[0].map(x=>x[0]).join('');
+    if(out) return out;
+    throw 0;
+  }catch(e){
+    const r = await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(text)+'&langpair='+from+'|'+to);
+    const j = await r.json();
+    return j.responseData.translatedText;
+  }
+}
+
+function speak(text, lang){
+  return new Promise(res=>{
+    if(!$('speak').checked || !('speechSynthesis' in window)) return res();
+    try{
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = lang;
+      const v = speechSynthesis.getVoices().find(v=>v.lang.replace('_','-').toLowerCase().startsWith(lang.slice(0,2).toLowerCase()));
+      if(v) u.voice = v;
+      const guard = setTimeout(res, Math.max(4000, text.length*120));
+      u.onend = u.onerror = ()=>{ clearTimeout(guard); res(); };
+      speechSynthesis.speak(u);
+    }catch(e){ res(); }
+  });
+}
+
+function addItem(src, dst, lang){
+  const d = document.createElement('div'); d.className='item';
+  const a = document.createElement('div'); a.className='src'; a.textContent = src;
+  const b = document.createElement('div'); b.className='dst'; b.textContent = dst;
+  const c = document.createElement('button'); c.textContent = '🔊 повторить';
+  c.onclick = ()=>speak(dst, lang);
+  d.append(a,b,c);
+  $('log').prepend(d);
+}
+
+async function handle(text, m){
+  const c = CFG[m]; busy = true;
+  try{ rec && rec.abort(); }catch(e){}
+  setStatus('Перевожу…', text);
+  try{
+    const out = await translate(text, c.from, c.to);
+    addItem(text, out, c.tts);
+    setStatus('Говорю…');
+    await speak(out, c.tts);
+    setErr('');
+  }catch(e){
+    setErr('Не удалось перевести. Проверь интернет.');
+  }
+  busy = false;
+  if(mode===m) listen();
+}
+
+function listen(){
+  clearTimeout(restartT);
+  if(!mode || busy) return;
+  const m = mode, c = CFG[m];
+  rec = new SR();
+  rec.lang = c.rec; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+  let got = false;
+  rec.onstart = ()=> setStatus(c.label);
+  rec.onresult = e=>{
+    let fin='', tmp='';
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      const r=e.results[i];
+      if(r.isFinal) fin += r[0].transcript; else tmp += r[0].transcript;
+    }
+    if(fin.trim()){ got = true; handle(fin.trim(), m); }
+    else setStatus(c.label, tmp);
+  };
+  rec.onerror = e=>{
+    if(e.error==='not-allowed' || e.error==='service-not-allowed'){
+      setErr('Нет доступа к микрофону. Разреши его в настройках сайта.');
+      stop();
+    } else if(e.error==='network'){
+      setErr('Нет связи с сервисом распознавания.');
+    }
+  };
+  rec.onend = ()=>{
+    if(mode===m && !busy && !got) restartT = setTimeout(listen, 250);
+  };
+  try{ rec.start(); }catch(e){ restartT = setTimeout(listen, 500); }
+}
+
+async function keepAwake(){
+  try{ if('wakeLock' in navigator) wake = await navigator.wakeLock.request('screen'); }catch(e){}
+}
+
+function start(m){
+  if(!SR){ setErr('Этот браузер не поддерживает распознавание речи. Открой в Chrome на Android.'); return; }
+  if(mode===m){ stop(); return; }
+  try{ rec && rec.abort(); }catch(e){}
+  speechSynthesis && speechSynthesis.cancel();
+  busy = false; mode = m; setErr(''); paint(); keepAwake(); listen();
+}
+function stop(){
+  mode = null; busy = false; clearTimeout(restartT);
+  try{ rec && rec.abort(); }catch(e){}
+  try{ speechSynthesis.cancel(); }catch(e){}
+  try{ wake && wake.release(); }catch(e){}
+  paint(); setStatus('Остановлено. Нажми кнопку языка.');
+}
+
+$('b-ru').onclick = ()=>start('ru');
+$('b-tr').onclick = ()=>start('tr');
+$('clear').onclick = ()=>{ $('log').textContent=''; };
+if('speechSynthesis' in window) speechSynthesis.getVoices();
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && mode) keepAwake(); });
+if(!SR) setErr('Распознавание речи не поддерживается в этом браузере. Нужен Chrome на Android.');
+</script>
+</body>
+</html>
