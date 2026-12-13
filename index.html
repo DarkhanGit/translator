@@ -9,37 +9,93 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#111418;color:#e8eaed;font-family:system-ui,-apple-system,Roboto,sans-serif}
 body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom)}
-h1{font-size:16px;margin:12px 0 8px;text-align:center;color:#9aa0a6;font-weight:500}
+.hidden{display:none!important}
+.view{flex:1;min-height:0;display:flex;flex-direction:column}
+.scroll{flex:1;min-height:0;overflow-y:auto;padding-bottom:8px}
+h1{font-size:16px;margin:10px 0 8px;text-align:center;color:#9aa0a6;font-weight:500}
 .btns{display:flex;gap:10px}
 .btn{flex:1;padding:26px 8px;border-radius:18px;border:2px solid #2a2f36;background:#1b1f25;color:#e8eaed;font-size:22px;font-weight:600;line-height:1.2}
 .btn small{display:block;font-size:13px;font-weight:400;color:#9aa0a6;margin-top:6px}
 .btn.on{border-color:#4ade80;background:#14301f;box-shadow:0 0 0 4px rgba(74,222,128,.15)}
 .btn.on small{color:#86efac}
-#status{text-align:center;margin:12px 0 6px;min-height:44px;color:#9aa0a6;font-size:15px}
+#status{text-align:center;margin:10px 0 4px;min-height:44px;color:#9aa0a6;font-size:15px}
 #interim{color:#e8eaed;font-style:italic}
-#log{flex:1;overflow-y:auto;padding-bottom:12px}
+#err{color:#f87171;text-align:center;font-size:14px}
+.row{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#9aa0a6;padding:6px 2px}
+.row button{background:none;border:none;color:#9aa0a6;font-size:13px}
+label{display:flex;align-items:center;gap:6px}
 .item{background:#1b1f25;border-radius:14px;padding:12px 14px;margin:8px 0}
 .item .src{color:#9aa0a6;font-size:14px}
 .item .dst{font-size:20px;margin-top:4px}
-.item button{margin-top:8px;background:none;border:1px solid #2a2f36;color:#9aa0a6;border-radius:8px;padding:4px 10px;font-size:13px}
-.row{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#9aa0a6;padding:6px 2px}
-label{display:flex;align-items:center;gap:6px}
-#err{color:#f87171;text-align:center;font-size:14px;min-height:0}
+.item .meta{color:#6b7280;font-size:12px;margin-bottom:4px}
+.acts{display:flex;gap:8px;margin-top:8px}
+.acts button{background:none;border:1px solid #2a2f36;color:#9aa0a6;border-radius:8px;padding:5px 10px;font-size:13px}
+.inrow{display:flex;gap:8px;padding:6px 0}
+.inrow input{flex:1;min-width:0;background:#1b1f25;border:1px solid #2a2f36;color:#e8eaed;border-radius:12px;padding:12px;font-size:16px}
+.inrow button{background:#2563eb;border:none;color:#fff;border-radius:12px;padding:0 18px;font-size:20px}
+#chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 6px;white-space:nowrap;flex:none}
+.chip{flex:none;background:#1b1f25;border:1px solid #2a2f36;color:#e8eaed;border-radius:20px;padding:9px 14px;font-size:15px}
+.chip.on{background:#14301f;border-color:#4ade80}
+#phnote{color:#9aa0a6;font-size:13px;padding:2px 2px 4px}
+.ph .dst{font-size:19px}
+#nav{display:flex;gap:6px;padding:6px 0 4px;border-top:1px solid #2a2f36}
+#nav button{flex:1;background:none;border:none;color:#9aa0a6;padding:10px 4px;font-size:14px;border-radius:10px}
+#nav button.on{background:#1b1f25;color:#e8eaed}
+#big{position:fixed;inset:0;background:#000;z-index:10;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)}
+#bigBody{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:10px}
+#bigBody.rot{transform:rotate(180deg)}
+#bigT{font-weight:700;line-height:1.2;word-break:break-word}
+#bigS{color:#9aa0a6;font-size:18px;margin-top:18px}
+#bigBar{display:flex;gap:10px;padding:10px 0}
+#bigBar button{flex:1;padding:16px;font-size:18px;border-radius:14px;border:1px solid #2a2f36;background:#1b1f25;color:#e8eaed}
 </style>
 </head>
 <body>
-<h1>Русский ⇄ Türkçe</h1>
-<div class="btns">
-  <button class="btn" id="b-ru">Русский<small>говорю по-русски → турецкий</small></button>
-  <button class="btn" id="b-tr">Türkçe<small>говорю по-турецки → русский</small></button>
+
+<div id="v-talk" class="view">
+  <h1>Русский ⇄ Türkçe</h1>
+  <div class="btns">
+    <button class="btn" id="b-ru">Русский<small>говорю по-русски → турецкий</small></button>
+    <button class="btn" id="b-tr">Türkçe<small>говорю по-турецки → русский</small></button>
+  </div>
+  <div id="status">Нажми кнопку языка, на котором будешь говорить</div>
+  <div class="row">
+    <label><input type="checkbox" id="speak" checked> Озвучивать перевод</label>
+    <button id="clear">Очистить ленту</button>
+  </div>
+  <div id="log" class="scroll"></div>
+  <div class="inrow">
+    <input id="txt" placeholder="Или напиши текст (рус. / türkçe)" enterkeyhint="send" autocomplete="off">
+    <button id="send">➤</button>
+  </div>
 </div>
-<div id="status">Нажми кнопку языка, на котором будешь говорить</div>
+
+<div id="v-phr" class="view hidden">
+  <div id="chips"></div>
+  <div id="phnote"></div>
+  <div id="plist" class="scroll"></div>
+</div>
+
+<div id="v-hist" class="view hidden">
+  <div class="row"><span id="hcount"></span><button id="hclear">Очистить всё</button></div>
+  <div id="hlist" class="scroll"></div>
+</div>
+
 <div id="err"></div>
-<div class="row">
-  <label><input type="checkbox" id="speak" checked> Озвучивать перевод</label>
-  <button id="clear" style="background:none;border:none;color:#9aa0a6">Очистить</button>
+<div id="nav">
+  <button id="n-talk" class="on">🎙 Разговор</button>
+  <button id="n-phr">📖 Фразы</button>
+  <button id="n-hist">🕘 История</button>
 </div>
-<div id="log"></div>
+
+<div id="big" class="hidden">
+  <div id="bigBody"><div id="bigT"></div><div id="bigS"></div></div>
+  <div id="bigBar">
+    <button id="bigPlay">🔊</button>
+    <button id="bigRot">🔄</button>
+    <button id="bigClose">✕ Закрыть</button>
+  </div>
+</div>
 
 <script>
 const CFG = {
@@ -50,6 +106,127 @@ const $ = id => document.getElementById(id);
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let mode = null, rec = null, busy = false, wake = null, restartT = null;
 
+/* ---------- Фразы ---------- */
+const PHR = [
+ {name:'🛍 Базар', note:'20 фраз для базара', items:[
+  ['Сколько это стоит?','Bu ne kadar?'],
+  ['Это слишком дорого.','Bu çok pahalı.'],
+  ['Можно скидку?','İndirim yapar mısınız?'],
+  ['Какая последняя цена?','Son fiyat ne?'],
+  ['Я возьму два.','İki tane alacağım.'],
+  ['Я просто смотрю, спасибо.','Sadece bakıyorum, teşekkürler.'],
+  ['Можно посмотреть вот это?','Şuna bakabilir miyim?'],
+  ['Покажите, пожалуйста, вот то.','Şunu gösterir misiniz lütfen?'],
+  ['Есть другой цвет?','Başka rengi var mı?'],
+  ['Есть размер побольше?','Daha büyük bedeni var mı?'],
+  ['Сколько стоит килограмм?','Kilosu ne kadar?'],
+  ['Это настоящая кожа?','Bu gerçek deri mi?'],
+  ['Можно примерить / попробовать?','Deneyebilir miyim?'],
+  ['Я подумаю и вернусь.','Düşüneceğim, sonra geleceğim.'],
+  ['Можно заплатить картой?','Kartla ödeyebilir miyim?'],
+  ['Вы принимаете евро?','Euro kabul ediyor musunuz?'],
+  ['Упакуйте, пожалуйста, как подарок.','Hediye paketi yapar mısınız lütfen?'],
+  ['Дайте, пожалуйста, чек.','Fiş verir misiniz lütfen?'],
+  ['Напишите цену на телефоне, пожалуйста.','Lütfen fiyatı telefona yazar mısınız?'],
+  ['Говорите медленнее, пожалуйста.','Lütfen daha yavaş konuşur musunuz?']
+ ]},
+ {name:'🏨 Отель', note:'20 фраз для отеля', items:[
+  ['У меня есть бронь.','Rezervasyonum var.'],
+  ['Можно заселиться сейчас?','Şimdi giriş yapabilir miyim?'],
+  ['Во сколько заезд?','Giriş saat kaç?'],
+  ['Во сколько выезд?','Çıkış saat kaç?'],
+  ['Можно оставить багаж?','Bagajımı bırakabilir miyim?'],
+  ['Какой пароль от Wi-Fi?','Wi-Fi şifresi nedir?'],
+  ['Во сколько завтрак?','Kahvaltı saat kaçta?'],
+  ['В номере нет горячей воды.','Odada sıcak su yok.'],
+  ['Кондиционер не работает.','Klima çalışmıyor.'],
+  ['Принесите, пожалуйста, дополнительные полотенца.','Fazladan havlu rica ediyorum.'],
+  ['Можно поменять номер?','Odamı değiştirebilir miyim?'],
+  ['Есть номер с видом на море?','Denize bakan bir oda var mı?'],
+  ['Я потерял ключ-карту.','Anahtar kartımı kaybettim.'],
+  ['Вызовите такси, пожалуйста.','Bir taksi çağırır mısınız lütfen?'],
+  ['Разбудите меня, пожалуйста, в семь утра.','Beni sabah yedide uyandırabilir misiniz lütfen?'],
+  ['Принесите ещё одно одеяло.','Bir battaniye daha getirir misiniz lütfen?'],
+  ['В номере слишком шумно.','Oda çok gürültülü.'],
+  ['Можно оплатить картой?','Kartla ödeyebilir miyim?'],
+  ['Можно счёт, пожалуйста?','Hesabı alabilir miyim lütfen?'],
+  ['Спасибо, всё было отлично.','Teşekkürler, her şey harikaydı.']
+ ]},
+ {name:'🎫 Билеты', note:'20 фраз для билетов и транспорта', items:[
+  ['Один билет, пожалуйста.','Bir bilet lütfen.'],
+  ['Два билета, пожалуйста.','İki bilet lütfen.'],
+  ['Сколько стоит билет?','Bilet ne kadar?'],
+  ['Билет туда и обратно, пожалуйста.','Gidiş dönüş bilet lütfen.'],
+  ['Есть билеты на сегодня?','Bugün için bilet var mı?'],
+  ['Есть билеты на завтра?','Yarın için bilet var mı?'],
+  ['Во сколько отправление?','Kalkış saat kaçta?'],
+  ['Во сколько прибытие?','Varış saat kaçta?'],
+  ['С какой платформы отправляется?','Hangi perondan kalkıyor?'],
+  ['Этот автобус идёт в центр?','Bu otobüs merkeze gidiyor mu?'],
+  ['Где остановка?','Durak nerede?'],
+  ['Где можно купить билет?','Nereden bilet alabilirim?'],
+  ['Мне выходить на следующей остановке.','Bir sonraki durakta ineceğim.'],
+  ['Остановите здесь, пожалуйста.','Burada durur musunuz lütfen?'],
+  ['Включите счётчик, пожалуйста.','Lütfen taksimetreyi açar mısınız?'],
+  ['Сколько стоит поездка до центра?','Merkeze gitmek ne kadar tutar?'],
+  ['Можно оплатить картой?','Kartla ödeyebilir miyim?'],
+  ['Я опоздал на автобус.','Otobüsü kaçırdım.'],
+  ['Есть скидка для детей?','Çocuklar için indirim var mı?'],
+  ['Где мне сделать пересадку?','Nerede aktarma yapmalıyım?']
+ ]},
+ {name:'🧭 Как пройти', note:'20 фраз, чтобы найти место', items:[
+  ['Извините, вы не подскажете?','Affedersiniz, yardım edebilir misiniz?'],
+  ['Как мне пройти сюда? (показываю на карте)','Buraya nasıl gidebilirim?'],
+  ['Мне нужно вот сюда. (показываю на телефоне)','Şuraya gitmem gerekiyor.'],
+  ['Покажите, пожалуйста, на карте.','Haritada gösterir misiniz lütfen?'],
+  ['Это далеко отсюда?','Buradan uzak mı?'],
+  ['Можно дойти пешком?','Yürüyerek gidilir mi?'],
+  ['Сколько минут идти пешком?','Yürüyerek kaç dakika sürer?'],
+  ['Где ближайший туалет?','En yakın tuvalet nerede?'],
+  ['Где ближайшая аптека?','En yakın eczane nerede?'],
+  ['Где ближайший банкомат?','En yakın ATM nerede?'],
+  ['Где ближайшая остановка?','En yakın durak nerede?'],
+  ['Где метро?','Metro nerede?'],
+  ['Где центр города?','Şehir merkezi nerede?'],
+  ['Где автовокзал?','Otogar nerede?'],
+  ['Где здесь хороший ресторан?','Buralarda iyi bir restoran var mı?'],
+  ['Идти прямо?','Düz mü gideyim?'],
+  ['Мне повернуть налево?','Sola mı döneyim?'],
+  ['Мне повернуть направо?','Sağa mı döneyim?'],
+  ['Я заблудился.','Kayboldum.'],
+  ['Спасибо большое, вы очень помогли.','Çok teşekkürler, çok yardımcı oldunuz.']
+ ]},
+ {name:'🚨 Экстренно', note:'20 фраз на экстренный случай. Единый номер экстренных служб в Турции: 112', items:[
+  ['Помогите!','Yardım edin!'],
+  ['Вызовите скорую, пожалуйста!','Lütfen ambulans çağırın!'],
+  ['Вызовите полицию!','Polis çağırın!'],
+  ['Мне нужен врач.','Doktora ihtiyacım var.'],
+  ['Мне плохо.','Kendimi kötü hissediyorum.'],
+  ['У меня болит здесь.','Burası ağrıyor.'],
+  ['У меня аллергия.','Alerjim var.'],
+  ['Где ближайшая больница?','En yakın hastane nerede?'],
+  ['Мне нужна аптека.','Eczane arıyorum.'],
+  ['Меня обокрали.','Hırsızlığa uğradım.'],
+  ['Я потерял паспорт.','Pasaportumu kaybettim.'],
+  ['Я потерял телефон.','Telefonumu kaybettim.'],
+  ['Мой ребёнок потерялся.','Çocuğum kayboldu.'],
+  ['Мне нужен переводчик.','Tercümana ihtiyacım var.'],
+  ['Я не говорю по-турецки.','Türkçe bilmiyorum.'],
+  ['Вы говорите по-русски?','Rusça biliyor musunuz?'],
+  ['Вы говорите по-английски?','İngilizce biliyor musunuz?'],
+  ['Позвоните, пожалуйста, по этому номеру.','Lütfen bu numarayı arar mısınız?'],
+  ['Где российское консульство?','Rusya Konsolosluğu nerede?'],
+  ['Оставьте меня в покое!','Beni rahat bırakın!']
+ ]},
+ {name:'🔢 Цифры', note:'Цифры и круглые суммы. Нажми, чтобы услышать', items:[
+  ['1','bir'],['2','iki'],['3','üç'],['4','dört'],['5','beş'],
+  ['6','altı'],['7','yedi'],['8','sekiz'],['9','dokuz'],['10','on'],
+  ['20','yirmi'],['30','otuz'],['50','elli'],['100','yüz'],
+  ['200','iki yüz'],['500','beş yüz'],['1000','bin'],['лира','lira']
+ ]}
+];
+
+/* ---------- Утилиты ---------- */
 function setStatus(t, interim){
   const s = $('status'); s.textContent = t;
   if(interim){ const i=document.createElement('div'); i.id='interim'; i.textContent=interim; s.appendChild(i); }
@@ -58,6 +235,13 @@ function setErr(t){ $('err').textContent = t || ''; }
 function paint(){
   $('b-ru').classList.toggle('on', mode==='ru');
   $('b-tr').classList.toggle('on', mode==='tr');
+}
+function wait(ms){ return new Promise(r=>setTimeout(r,ms)); }
+function prime(){
+  try{
+    speechSynthesis.cancel();
+    const p = new SpeechSynthesisUtterance(' '); p.volume = 0; speechSynthesis.speak(p);
+  }catch(e){}
 }
 
 async function translate(text, from, to){
@@ -75,9 +259,9 @@ async function translate(text, from, to){
   }
 }
 
-function speak(text, lang){
+function speak(text, lang, force){
   return new Promise(res=>{
-    if(!$('speak').checked || !('speechSynthesis' in window)) return res();
+    if((!force && !$('speak').checked) || !('speechSynthesis' in window)) return res();
     try{
       if(speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
@@ -94,24 +278,88 @@ function speak(text, lang){
   });
 }
 
-function addItem(src, dst, lang){
-  const d = document.createElement('div'); d.className='item';
-  const a = document.createElement('div'); a.className='src'; a.textContent = src;
-  const b = document.createElement('div'); b.className='dst'; b.textContent = dst;
-  const c = document.createElement('button'); c.textContent = '🔊 повторить';
-  c.onclick = ()=>speak(dst, lang);
-  d.append(a,b,c);
-  $('log').prepend(d);
+/* Озвучить текст, временно выключив микрофон */
+async function playText(text, lang){
+  if(busy) return;
+  busy = true;
+  try{ rec && rec.abort(); }catch(e){}
+  await wait(300);
+  setErr('');
+  await speak(text, lang, true);
+  busy = false;
+  if(mode) listen();
 }
 
-async function handle(text, m){
+/* ---------- Крупный экран ---------- */
+let bigText = '', bigLang = '';
+function showBig(text, lang, sub){
+  bigText = text; bigLang = lang;
+  const t = $('bigT');
+  t.textContent = text;
+  t.style.fontSize = text.length > 80 ? '30px' : text.length > 40 ? '40px' : text.length > 20 ? '52px' : '68px';
+  $('bigS').textContent = sub || '';
+  $('big').classList.remove('hidden');
+}
+$('bigClose').onclick = ()=> $('big').classList.add('hidden');
+$('bigRot').onclick = ()=> $('bigBody').classList.toggle('rot');
+$('bigPlay').onclick = ()=> playText(bigText, bigLang);
+
+/* ---------- История ---------- */
+const HK = 'trHist';
+let hist = [];
+try{ hist = JSON.parse(localStorage.getItem(HK) || '[]'); if(!Array.isArray(hist)) hist = []; }catch(e){ hist = []; }
+function saveHist(){ try{ localStorage.setItem(HK, JSON.stringify(hist)); }catch(e){} }
+function pushHist(it){
+  hist.unshift(it);
+  if(hist.length > 200) hist.length = 200;
+  saveHist(); renderHist();
+}
+function fmtDate(ts){
+  try{ return new Date(ts).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}); }
+  catch(e){ return ''; }
+}
+function makeCard(src, dst, lang, meta){
+  const d = document.createElement('div'); d.className = 'item';
+  if(meta){ const m = document.createElement('div'); m.className='meta'; m.textContent = meta; d.appendChild(m); }
+  const a = document.createElement('div'); a.className = 'src'; a.textContent = src;
+  const b = document.createElement('div'); b.className = 'dst'; b.textContent = dst;
+  const acts = document.createElement('div'); acts.className = 'acts';
+  const c = document.createElement('button'); c.textContent = '🔊 повторить';
+  c.onclick = ()=> playText(dst, lang);
+  const e = document.createElement('button'); e.textContent = '⛶ крупно';
+  e.onclick = ()=> showBig(dst, lang, src);
+  acts.append(c, e);
+  d.append(a, b, acts);
+  return d;
+}
+function renderHist(){
+  const box = $('hlist'); box.textContent = '';
+  $('hcount').textContent = hist.length ? 'Записей: '+hist.length : 'История пока пуста';
+  hist.forEach(it=>{
+    const lang = it.to === 'tr' ? 'tr-TR' : 'ru-RU';
+    const dir = it.from === 'ru' ? 'RU → TR' : 'TR → RU';
+    box.appendChild(makeCard(it.src, it.dst, lang, fmtDate(it.ts)+' · '+dir+(it.typed?' · текст':'')));
+  });
+}
+$('hclear').onclick = ()=>{
+  if(hist.length && confirm('Удалить всю историю?')){ hist = []; saveHist(); renderHist(); }
+};
+
+/* ---------- Разговор ---------- */
+function addItem(src, dst, lang){
+  $('log').prepend(makeCard(src, dst, lang));
+}
+
+async function handle(text, m, typed){
+  if(busy) return;
   const c = CFG[m]; busy = true;
   try{ rec && rec.abort(); }catch(e){}
-  await new Promise(r=>setTimeout(r, 400));
+  await wait(400);
   setStatus('Перевожу…', text);
   try{
     const out = await translate(text, c.from, c.to);
     addItem(text, out, c.tts);
+    pushHist({src:text, dst:out, from:c.from, to:c.to, ts:Date.now(), typed:!!typed});
     setStatus('Говорю…');
     setErr('');
     await speak(out, c.tts);
@@ -119,7 +367,8 @@ async function handle(text, m){
     setErr('Не удалось перевести. Проверь интернет.');
   }
   busy = false;
-  if(mode===m) listen();
+  if(mode) listen();
+  else setStatus('Нажми кнопку языка, на котором будешь говорить');
 }
 
 function listen(){
@@ -136,7 +385,7 @@ function listen(){
       const r=e.results[i];
       if(r.isFinal) fin += r[0].transcript; else tmp += r[0].transcript;
     }
-    if(fin.trim()){ got = true; handle(fin.trim(), m); }
+    if(fin.trim()){ got = true; handle(fin.trim(), m, false); }
     else setStatus(c.label, tmp);
   };
   rec.onerror = e=>{
@@ -161,10 +410,7 @@ function start(m){
   if(!SR){ setErr('Этот браузер не поддерживает распознавание речи. Открой в Chrome на Android.'); return; }
   if(mode===m){ stop(); return; }
   try{ rec && rec.abort(); }catch(e){}
-  try{
-    speechSynthesis.cancel();
-    const p = new SpeechSynthesisUtterance(' '); p.volume = 0; speechSynthesis.speak(p);
-  }catch(e){}
+  prime();
   busy = false; mode = m; setErr(''); paint(); keepAwake(); listen();
 }
 function stop(){
@@ -175,11 +421,70 @@ function stop(){
   paint(); setStatus('Остановлено. Нажми кнопку языка.');
 }
 
+function sendText(){
+  const t = $('txt').value.trim();
+  if(!t) return;
+  $('txt').value = '';
+  prime();
+  const m = /[\u0400-\u04FF]/.test(t) ? 'ru' : 'tr';
+  handle(t, m, true);
+}
+
+/* ---------- Фразы: экран ---------- */
+let curSec = 0;
+function showSec(i){
+  curSec = i;
+  [...$('chips').children].forEach((c,k)=> c.classList.toggle('on', k===i));
+  $('phnote').textContent = PHR[i].note;
+  const box = $('plist'); box.textContent = '';
+  box.scrollTop = 0;
+  PHR[i].items.forEach(([ru,tr])=>{
+    const d = document.createElement('div'); d.className = 'item ph';
+    const a = document.createElement('div'); a.className = 'src'; a.textContent = ru;
+    const b = document.createElement('div'); b.className = 'dst'; b.textContent = tr;
+    const acts = document.createElement('div'); acts.className = 'acts';
+    const p = document.createElement('button'); p.textContent = '🔊 сказать';
+    p.onclick = ev=>{ ev.stopPropagation(); prime(); playText(tr, 'tr-TR'); };
+    const e = document.createElement('button'); e.textContent = '⛶ крупно';
+    e.onclick = ev=>{ ev.stopPropagation(); showBig(tr, 'tr-TR', ru); };
+    acts.append(p, e);
+    d.append(a, b, acts);
+    d.onclick = ()=>{ prime(); playText(tr, 'tr-TR'); };
+    box.appendChild(d);
+  });
+}
+PHR.forEach((s,i)=>{
+  const c = document.createElement('button'); c.className = 'chip'; c.textContent = s.name;
+  c.onclick = ()=> showSec(i);
+  $('chips').appendChild(c);
+});
+
+/* ---------- Вкладки ---------- */
+function go(name){
+  if(name !== 'talk' && mode) stop();
+  $('v-talk').classList.toggle('hidden', name!=='talk');
+  $('v-phr').classList.toggle('hidden', name!=='phr');
+  $('v-hist').classList.toggle('hidden', name!=='hist');
+  $('n-talk').classList.toggle('on', name==='talk');
+  $('n-phr').classList.toggle('on', name==='phr');
+  $('n-hist').classList.toggle('on', name==='hist');
+  setErr('');
+  if(name==='hist') renderHist();
+}
+$('n-talk').onclick = ()=>go('talk');
+$('n-phr').onclick = ()=>go('phr');
+$('n-hist').onclick = ()=>go('hist');
+
+/* ---------- Запуск ---------- */
 $('b-ru').onclick = ()=>start('ru');
 $('b-tr').onclick = ()=>start('tr');
-$('clear').onclick = ()=>{ $('log').textContent=''; };
+$('clear').onclick = ()=>{ $('log').textContent = ''; };
+$('send').onclick = sendText;
+$('txt').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); sendText(); } });
 if('speechSynthesis' in window) speechSynthesis.getVoices();
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && mode) keepAwake(); });
+showSec(0);
+renderHist();
 if(!SR) setErr('Распознавание речи не поддерживается в этом браузере. Нужен Chrome на Android.');
 </script>
 </body>
